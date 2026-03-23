@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Tarixchi E'zoza</title>
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Cinzel:wght@700;900&display=swap" rel="stylesheet"/>
+<style>
+/* ========== CSS VARIABLES & RESET ========== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #1a0a2e;
+  --bg2:       #2b1045;
+  --gold:      #f5c842;
+  --gold2:     #e0a800;
+  --teal:      #00d4aa;
+  --pink:      #ff6b9d;
+  --purple:    #9b59b6;
+  --card-bg:   #3a1f5c;
+  --card-sel:  #00d4aa;
+  --card-text: #f0e0ff;
+  --text:      #f0e0ff;
+  --shadow:    0 4px 24px rgba(0,0,0,0.5);
+  --radius:    14px;
+  --font-main: 'Comic Neue', cursive;
+  --font-title:'Cinzel', serif;
+}
+
+html, body {
+  width: 100%; height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-main);
+  overflow-x: hidden;
+}
+
+/* Starfield bg */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(155,89,182,0.18) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 80%, rgba(0,212,170,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse at 50% 50%, rgba(245,200,66,0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* ===== SCREENS ===== */
+.screen { display: none; position: relative; z-index: 1; }
+.screen.active { display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+
+/* ===== WELCOME SCREEN ===== */
+#welcomeScreen {
+  justify-content: center;
+  padding: 30px 20px;
+  text-align: center;
+}
+
+.welcome-stars {
+  position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0;
+}
+.star {
+  position: absolute; border-radius: 50%;
+  background: white;
+  animation: twinkle var(--dur, 3s) ease-in-out infinite;
+  animation-delay: var(--del, 0s);
+  opacity: 0.6;
+}
+@keyframes twinkle {
+  0%,100% { opacity: 0.2; transform: scale(1); }
+  50%      { opacity: 1;   transform: scale(1.4); }
+}
+
+.welcome-inner {
+  position: relative; z-index: 1;
+  max-width: 700px; width: 100%;
+}
+
+.game-logo {
+  font-family: var(--font-title);
+  font-size: clamp(2.2rem, 7vw, 4.5rem);
+  font-weight: 900;
+  color: var(--gold);
+  text-shadow: 0 0 30px rgba(245,200,66,0.6), 0 2px 8px rgba(0,0,0,0.8);
+  letter-spacing: 2px;
+  line-height: 1.1;
+  margin-bottom: 8px;
+  animation: logoPulse 3s ease-in-out infinite;
+}
+@keyframes logoPulse {
+  0%,100% { text-shadow: 0 0 30px rgba(245,200,66,0.6), 0 2px 8px rgba(0,0,0,0.8); }
+  50%     { text-shadow: 0 0 60px rgba(245,200,66,0.9), 0 2px 8px rgba(0,0,0,0.8); }
+}
+
+.logo-sub {
+  font-size: clamp(1rem, 3vw, 1.4rem);
+  color: var(--teal);
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.welcome-desc {
+  font-size: clamp(0.85rem, 2.5vw, 1.1rem);
+  color: rgba(240,224,255,0.75);
+  margin-bottom: 32px;
+  line-height: 1.6;
+  padding: 0 10px;
+}
+
+.level-title {
+  font-family: var(--font-title);
+  font-size: 1.1rem;
+  color: var(--gold);
+  margin-bottom: 14px;
+  letter-spacing: 1px;
+}
+
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin-bottom: 30px;
+}
+@media (min-width: 480px) {
+  .level-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+.level-btn {
+  background: var(--card-bg);
+  border: 2px solid rgba(245,200,66,0.3);
+  border-radius: var(--radius);
+  padding: 16px 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--text);
+  font-family: var(--font-main);
+  font-weight: 700;
+  font-size: 1rem;
+}
+.level-btn:hover { border-color: var(--gold); transform: translateY(-3px); box-shadow: 0 6px 20px rgba(245,200,66,0.2); }
+.level-btn.selected {
+  background: linear-gradient(135deg, var(--gold2), var(--gold));
+  border-color: var(--gold);
+  color: #1a0a2e;
+  transform: translateY(-3px);
+  box-shadow: 0 6px 24px rgba(245,200,66,0.4);
+}
+.level-btn .lv-name { font-size: 1.1rem; display: block; }
+.level-btn .lv-size { font-size: 0.78rem; opacity: 0.7; display: block; margin-top: 3px; }
+
+.play-btn {
+  background: linear-gradient(135deg, #00d4aa, #0099cc);
+  border: none;
+  border-radius: 40px;
+  padding: 16px 60px;
+  font-family: var(--font-main);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: white;
+  cursor: pointer;
+  box-shadow: 0 6px 24px rgba(0,212,170,0.4);
+  transition: all 0.2s;
+  letter-spacing: 1px;
+}
+.play-btn:hover { transform: translateY(-3px) scale(1.05); box-shadow: 0 10px 32px rgba(0,212,170,0.6); }
+.play-btn:active { transform: translateY(0) scale(0.98); }
+
+/* Decorative cards on welcome */
+.deco-cards {
+  display: flex; justify-content: center; gap: 12px;
+  margin-bottom: 28px; flex-wrap: wrap;
+}
+.deco-card {
+  width: 70px; height: 90px;
+  background: var(--card-bg);
+  border: 2px solid rgba(245,200,66,0.3);
+  border-radius: 12px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 2rem;
+  animation: floatCard var(--dur,3s) ease-in-out infinite;
+  animation-delay: var(--del, 0s);
+  box-shadow: var(--shadow);
+}
+@keyframes floatCard {
+  0%,100% { transform: translateY(0) rotate(-3deg); }
+  50%      { transform: translateY(-10px) rotate(3deg); }
+}
+
+/* ===== GAME SCREEN ===== */
+#gameScreen {
+  padding: 0;
+  align-items: stretch;
+}
+
+.game-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: rgba(43,16,69,0.9);
+  border-bottom: 2px solid rgba(245,200,66,0.2);
+  flex-wrap: wrap;
+  position: sticky; top: 0; z-index: 100;
+  backdrop-filter: blur(10px);
+}
+
+.header-title {
+  font-family: var(--font-title);
+  font-size: clamp(1rem, 3vw, 1.4rem);
+  color: var(--gold);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.header-info {
+  display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+  flex: 1;
+}
+
+.info-badge {
+  background: rgba(155,89,182,0.3);
+  border: 1px solid rgba(155,89,182,0.5);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.info-badge span { color: var(--gold); }
+
+.header-btns {
+  display: flex; gap: 7px; flex-wrap: wrap;
+}
+
+.hbtn {
+  border: none;
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-family: var(--font-main);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.hbtn:hover { transform: translateY(-2px); }
+.hbtn-shuffle { background: linear-gradient(135deg, var(--pink), #cc4488); color: white; }
+.hbtn-new    { background: linear-gradient(135deg, var(--teal), #0099cc); color: white; }
+.hbtn-menu   { background: rgba(245,200,66,0.15); border: 1px solid var(--gold); color: var(--gold); }
+
+.game-area {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 14px;
+  overflow: auto;
+}
+
+/* Canvas overlay */
+#lineCanvas {
+  position: absolute;
+  top: 0; left: 0;
+  pointer-events: none;
+  z-index: 50;
+}
+
+/* Board */
+#board {
+  display: grid;
+  gap: 5px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Card */
+.card {
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+  background: var(--card-bg);
+  border: 2px solid rgba(245,200,66,0.2);
+  overflow: hidden;
+  position: relative;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.card:hover:not(.removed):not(.selected) {
+  transform: scale(1.06);
+  border-color: rgba(245,200,66,0.6);
+  box-shadow: 0 4px 14px rgba(245,200,66,0.2);
+}
+.card.selected {
+  border-color: var(--card-sel);
+  box-shadow: 0 0 0 3px rgba(0,212,170,0.4), 0 4px 14px rgba(0,212,170,0.3);
+  transform: scale(1.08);
+  animation: selectedPulse 0.8s ease-in-out infinite alternate;
+}
+@keyframes selectedPulse {
+  from { box-shadow: 0 0 0 2px rgba(0,212,170,0.4); }
+  to   { box-shadow: 0 0 0 5px rgba(0,212,170,0.25); }
+}
+.card.removed {
+  visibility: hidden;
+  pointer-events: none;
+}
+.card.matched-flash {
+  animation: matchFlash 0.6s ease forwards;
+}
+@keyframes matchFlash {
+  0%   { background: var(--teal); transform: scale(1.1); }
+  100% { background: var(--card-bg); transform: scale(1); }
+}
+
+.card-img {
+  width: 70%;
+  height: 55%;
+  object-fit: contain;
+  border-radius: 6px;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+.card-emoji {
+  font-size: 1.8em;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.card-label {
+  font-size: 0.58em;
+  font-weight: 700;
+  color: var(--card-text);
+  text-align: center;
+  padding: 2px 3px 0;
+  line-height: 1.2;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Toast / message */
+#toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: rgba(43,16,69,0.95);
+  border: 2px solid var(--pink);
+  border-radius: 30px;
+  padding: 10px 28px;
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--pink);
+  z-index: 200;
+  transition: transform 0.3s ease;
+  pointer-events: none;
+  white-space: nowrap;
+}
+#toast.show { transform: translateX(-50%) translateY(0); }
+
+/* Win screen */
+#winScreen {
+  justify-content: center;
+  text-align: center;
+  padding: 40px 20px;
+}
+.win-title {
+  font-family: var(--font-title);
+  font-size: clamp(2.5rem, 8vw, 5rem);
+  color: var(--gold);
+  text-shadow: 0 0 40px rgba(245,200,66,0.8);
+  margin-bottom: 20px;
+  animation: winBounce 0.6s ease;
+}
+@keyframes winBounce {
+  0%  { transform: scale(0); opacity: 0; }
+  70% { transform: scale(1.1); }
+  100%{ transform: scale(1); opacity: 1; }
+}
+.win-msg {
+  font-size: 1.3rem;
+  color: var(--teal);
+  margin-bottom: 30px;
+}
+.win-stars {
+  font-size: 3rem;
+  margin-bottom: 30px;
+  animation: starSpin 1s ease;
+}
+@keyframes starSpin {
+  from { transform: rotate(-20deg) scale(0); }
+  to   { transform: rotate(0deg) scale(1); }
+}
+.win-btns { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.win-btn {
+  border: none;
+  border-radius: 30px;
+  padding: 14px 36px;
+  font-family: var(--font-main);
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.win-btn:hover { transform: translateY(-3px) scale(1.05); }
+.win-btn-new  { background: linear-gradient(135deg, var(--teal), #0099cc); color: white; }
+.win-btn-menu { background: linear-gradient(135deg, var(--gold2), var(--gold)); color: #1a0a2e; }
+
+/* Confetti */
+.confetti-piece {
+  position: fixed;
+  width: 10px; height: 14px;
+  border-radius: 3px;
+  pointer-events: none;
+  z-index: 300;
+  animation: confettiFall var(--dur, 2s) linear var(--del, 0s) forwards;
+}
+@keyframes confettiFall {
+  0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+}
+
+/* ===== RESPONSIVE CARD SIZES ===== */
+/* Set via JS inline grid styles */
+
+/* Scrollbar style */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(245,200,66,0.3); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     WELCOME SCREEN
+     ============================================================ -->
+<div id="welcomeScreen" class="screen active">
+  <div class="welcome-stars" id="stars"></div>
+  <div class="welcome-inner">
+
+    <div class="deco-cards" id="decoCards"></div>
+
+    <div class="game-logo">⚔️ Tarixchi E'zoza </div>
+    <div class="logo-sub">E'zozaning Sarguzashtlari</div>
+    <p class="welcome-desc">
+      Deyarli 3 soat vaqtimni ketkazgan o'yin (logikasini tushunish qiyin bo'ldi , ko'rinishidan shunchaki bir xillarini birlashtirish, lekin kod yozganda juda ko'p narsalar hisobga olinishi keragakan)
+    </p>
+
+    <div class="level-title">🎯 Qiyinchilik darajasini tanlang</div>
+    <div class="level-grid" id="levelGrid">
+      <button class="level-btn selected" data-rows="6"  data-cols="6"  onclick="selectLevel(this)">
+        <span class="lv-name">🟢 Oson</span>
+        <span class="lv-size">6 × 6</span>
+      </button>
+      <button class="level-btn" data-rows="8"  data-cols="8"  onclick="selectLevel(this)">
+        <span class="lv-name">🟡 O'rta</span>
+        <span class="lv-size">8 × 8</span>
+      </button>
+      <button class="level-btn" data-rows="12" data-cols="12" onclick="selectLevel(this)">
+        <span class="lv-name">🔴 Qiyin</span>
+        <span class="lv-size">12 × 12</span>
+      </button>
+      <button class="level-btn" data-rows="16" data-cols="16" onclick="selectLevel(this)">
+        <span class="lv-name">🏆 Mutaxassis</span>
+        <span class="lv-size">16 × 16</span>
+      </button>
+    </div>
+
+    <button class="play-btn" onclick="startGame()">▶ O'ynash</button>
+  </div>
+</div>
+
+<!-- ============================================================
+     GAME SCREEN
+     ============================================================ -->
+<div id="gameScreen" class="screen">
+  <div class="game-header">
+    <div class="header-title">⚔️ Tarixchi E'zoza</div>
+    <div class="header-info">
+      <div class="info-badge">Juftlar: <span id="pairsLeft">0</span></div>
+      <div class="info-badge" id="selectedInfo">Tanlanmagan</div>
+    </div>
+    <div class="header-btns">
+      <button class="hbtn hbtn-shuffle" onclick="shuffleBoard()">🔀 Aralashtir</button>
+      <button class="hbtn hbtn-new"    onclick="newGame()">🔄 Yangi o'yin</button>
+      <button class="hbtn hbtn-menu"   onclick="goMenu()">🏠 Bosh menyu</button>
+    </div>
+  </div>
+  <div class="game-area" id="gameArea">
+    <canvas id="lineCanvas"></canvas>
+    <div id="board"></div>
+  </div>
+</div>
+
+<!-- ============================================================
+     WIN SCREEN
+     ============================================================ -->
+<div id="winScreen" class="screen">
+  <div class="win-stars">⭐⭐⭐</div>
+  <div class="win-title">🎉 Tabriklaymiz!</div>
+  <div class="win-msg">Siz barcha juftlarni topdingiz!<br>Buyuk tarixchi siz!</div>
+  <div class="win-btns">
+    <button class="win-btn win-btn-new"  onclick="newGame()">🔄 Qayta o'ynash</button>
+    <button class="win-btn win-btn-menu" onclick="goMenu()">🏠 Bosh menyu</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   DATA – historical figures with image URLs + emoji fallback
+   ============================================================ */
+const CARDS_DATA = [
+  // World conquerors
+  { id:'amir_temur',    name:'Amir Temur',      img:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Tamerlane.jpg/240px-Tamerlane.jpg',                  emoji:'⚔️' },
+  { id:'alexander',     name:'Iskandar Zulqarnayn', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/AlexanderTheGreat.jpg/240px-AlexanderTheGreat.jpg',emoji:'🪖' },
+  { id:'genghis',       name:'Chingizxon',      img:'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/YuanEmperorAlbumGenghisPortrait.jpg/240px-YuanEmperorAlbumGenghisPortrait.jpg', emoji:'🏹' },
+  { id:'napoleon',      name:'Napoleon',        img:'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/David_d%27Angers_-_Napoleon_relief.jpg/240px-David_d%27Angers_-_Napoleon_relief.jpg', emoji:'👑' },
+  { id:'julius',        name:'Yuliy Sezar',     img:'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Gaius_Iulius_Caesar_%28100-44_BC%29.jpg/240px-Gaius_Iulius_Caesar_%28100-44_BC%29.jpg', emoji:'🦅' },
+  // Ottoman sultans
+  { id:'suleiman',      name:'Sulaymon Muhtasham', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Suleiman_the_Magnificent2.jpg/240px-Suleiman_the_Magnificent2.jpg', emoji:'🌙' },
+  { id:'mehmed',        name:'Fotiḥ Mehmed',    img:'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Gentile_Bellini_-_Sultan_Mehmed_II_-_WGA01722.jpg/240px-Gentile_Bellini_-_Sultan_Mehmed_II_-_WGA01722.jpg', emoji:'🏰' },
+  { id:'abdulhamid',    name:'Abdulhamidxon',   img:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Abdulhamid_II-edit.jpg/240px-Abdulhamid_II-edit.jpg', emoji:'☪️' },
+  { id:'selim',         name:'Yovuz Selim',     img:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Selim_I.jpg/240px-Selim_I.jpg', emoji:'🗡️' },
+  // Egyptian gods
+  { id:'ra',            name:'Ra',              img:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Ra.svg/240px-Ra.svg.png',  emoji:'☀️' },
+  { id:'anubis',        name:'Anubis',          img:'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Anubis_standing.svg/240px-Anubis_standing.svg.png', emoji:'🐺' },
+  { id:'osiris',        name:'Osiris',          img:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Osiris.svg/240px-Osiris.svg.png', emoji:'🌿' },
+  { id:'isis',          name:'Isida',           img:'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/Isis.svg/240px-Isis.svg.png', emoji:'🦋' },
+  { id:'horus',         name:'Gor',             img:'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Horus_standing.svg/240px-Horus_standing.svg.png', emoji:'🦅' },
+  // Greek mythology
+  { id:'zeus',          name:'Zevs',            img:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Zeus_Otricoli_Pio-Clementino_Inv257.jpg/240px-Zeus_Otricoli_Pio-Clementino_Inv257.jpg', emoji:'⚡' },
+  { id:'poseidon',      name:'Poseydon',        img:'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Poseidon_sculpture_Copenhagen_2005.jpg/240px-Poseidon_sculpture_Copenhagen_2005.jpg', emoji:'🔱' },
+  { id:'hades',         name:'Aid',           img:'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Hades_Giustiniani.jpg/240px-Hades_Giustiniani.jpg', emoji:'💀' },
+  { id:'athena',        name:'Afina',           img:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Athena_cista.jpg/240px-Athena_cista.jpg', emoji:'🦉' },
+  { id:'ares',          name:'Ares',            img:'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Ares_Borghese.jpg/240px-Ares_Borghese.jpg', emoji:'🛡️' },
+  // American history
+  { id:'washington',    name:'Jorj Vashington', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b6/Gilbert_Stuart_Williamstown_Portrait_of_George_Washington.jpg/240px-Gilbert_Stuart_Williamstown_Portrait_of_George_Washington.jpg', emoji:'🇺🇸' },
+  { id:'lincoln',       name:'Avraam Linkoln',  img:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Abraham_Lincoln_O-77_matte_collodion_print.jpg/240px-Abraham_Lincoln_O-77_matte_collodion_print.jpg', emoji:'🎩' },
+  { id:'columbus',      name:'Kolumb',          img:'https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Portrait_of_a_Man%2C_Said_to_be_Christopher_Columbus.jpg/240px-Portrait_of_a_Man%2C_Said_to_be_Christopher_Columbus.jpg', emoji:'⛵' },
+  // Russian history
+  { id:'peter',         name:'I Pyotr',         img:'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Peter_the_Great_by_Kneller.jpg/240px-Peter_the_Great_by_Kneller.jpg', emoji:'⚓' },
+  { id:'catherine',     name:'II Yekaterina',   img:'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Catherine_II_by_J.B.Lampi_%281780s%2C_Kunsthistorisches_Museum%29.jpg/240px-Catherine_II_by_J.B.Lampi_%281780s%2C_Kunsthistorisches_Museum%29.jpg', emoji:'👑' },
+  { id:'ivan',          name:'Dahshatli Ivan',  img:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Ivan_Grozny.jpg/240px-Ivan_Grozny.jpg', emoji:'🐻' },
+  // Others
+  { id:'nobunaga',      name:'Oda Nobunaga',    img:'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Oda_Nobunaga.jpg/240px-Oda_Nobunaga.jpg', emoji:'🏯' },
+  { id:'antoinette',    name:'Mari Antuanet',   img:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Louis_XVI_and_Marie_Antoinette_1788.jpg/240px-Louis_XVI_and_Marie_Antoinette_1788.jpg', emoji:'💎' },
+  { id:'cleopatra',     name:'Kleopatra',       img:'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/0_Cleopatra_VII_-_Altes_Museum_Berlin_%281%29.jpg/240px-0_Cleopatra_VII_-_Altes_Museum_Berlin_%281%29.jpg', emoji:'🐍' },
+  { id:'charlemagne',   name:'Karl Magnus',     img:'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Charlemagne-by-Durer.jpg/240px-Charlemagne-by-Durer.jpg', emoji:'🗺️' },
+  { id:'hannibal',      name:'Ganibal',         img:'https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Hannibal_traversee_Rhone.jpg/240px-Hannibal_traversee_Rhone.jpg', emoji:'🐘' },
+  { id:'vlad',          name:'Vlad Kaziqob',    img:'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Vlad_Tepes_002.jpg/240px-Vlad_Tepes_002.jpg', emoji:'🧛' },
+  { id:'saladin',       name:'Salohiddin',      img:'https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Saladin_and_Guy.jpg/240px-Saladin_and_Guy.jpg', emoji:'🌙' },
+  { id:'leonidas',      name:'Leonid',          img:'https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/Leonidas_I.jpg/240px-Leonidas_I.jpg', emoji:'💪' },
+  { id:'cyrus',         name:'Kir Buyuk',       img:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Cyrus_I_of_Persia.jpg/240px-Cyrus_I_of_Persia.jpg', emoji:'🦁' },
+  { id:'ramses',        name:'Ramzes II',       img:'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Ramesses_II_at_Abu_Simbel.jpg/240px-Ramesses_II_at_Abu_Simbel.jpg', emoji:'🏺' },
+  { id:'attila',        name:'Attila',          img:'https://upload.wikimedia.org/wikipedia/commons/thumb/d/da/Attila_king_of_the_Huns.jpg/240px-Attila_king_of_the_Huns.jpg', emoji:'🏇' },
+  { id:'william',       name:'Fotiḥ Villiam',   img:'https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/William_the_Conqueror_from_the_Bayeux_Tapestry.jpg/240px-William_the_Conqueror_from_the_Bayeux_Tapestry.jpg', emoji:'🏰' },
+  { id:'themistocles',  name:'Femistokl',       img:'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f4/Themistocles_Ostia.jpg/240px-Themistocles_Ostia.jpg', emoji:'⚓' },
+  { id:'spartacus',     name:'Spartak',         img:'https://upload.wikimedia.org/wikipedia/commons/thumb/d/da/Spartacus_Fro%C3%BEner.jpg/240px-Spartacus_Fro%C3%BEner.jpg', emoji:'⛓️' },
+  { id:'hatshepsut',    name:'Xatshepsut',      img:'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Hatshepsut-StatueKneeling.jpg/240px-Hatshepsut-StatueKneeling.jpg', emoji:'👸' },
+  { id:'wu_zetian',     name:'U Tsetyan',       img:'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/WuZetian.jpg/240px-WuZetian.jpg', emoji:'🐉' },
+  { id:'harald',        name:'Hardrada',        img:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Harald_Hardrada.jpg/240px-Harald_Hardrada.jpg', emoji:'🪓' },
+  { id:'babur',         name:'Bobur Mirzo',     img:'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Babur.jpg/240px-Babur.jpg', emoji:'📖' },
+];
+
+/* Decorative card emojis for welcome screen */
+const DECO_EMOJIS = ['⚔️','🏰','⚡','☀️','👑','🌙','🔱','🦅'];
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let ROWS = 6, COLS = 6;
+let grid = [];          // 2D array: null (empty) or {id, pairId, cardEl, row, col}
+let selectedCell = null;
+let pairsRemaining = 0;
+let isAnimating = false;
+let imgLoadStatus = {}; // cache: id -> true/false (loaded/failed)
+
+/* ============================================================
+   WELCOME SCREEN SETUP
+   ============================================================ */
+function initWelcome() {
+  // Stars
+  const starsEl = document.getElementById('stars');
+  starsEl.innerHTML = '';
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const sz = Math.random() * 3 + 1;
+    s.style.cssText = `
+      width:${sz}px; height:${sz}px;
+      left:${Math.random()*100}%;
+      top:${Math.random()*100}%;
+      --dur:${(Math.random()*3+2).toFixed(1)}s;
+      --del:${(Math.random()*3).toFixed(1)}s;
+    `;
+    starsEl.appendChild(s);
+  }
+  // Deco cards
+  const dc = document.getElementById('decoCards');
+  dc.innerHTML = '';
+  DECO_EMOJIS.forEach((e, i) => {
+    const d = document.createElement('div');
+    d.className = 'deco-card';
+    d.style.cssText = `--dur:${(2.5+i*0.3).toFixed(1)}s; --del:${(i*0.2).toFixed(1)}s;`;
+    d.textContent = e;
+    dc.appendChild(d);
+  });
+}
+
+function selectLevel(btn) {
+  document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  ROWS = +btn.dataset.rows;
+  COLS = +btn.dataset.cols;
+}
+
+/* ============================================================
+   SCREEN NAVIGATION
+   ============================================================ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goMenu() {
+  clearCanvas();
+  selectedCell = null;
+  showScreen('welcomeScreen');
+  initWelcome();
+}
+
+/* ============================================================
+   CARD SIZE CALCULATION
+   ============================================================ */
+function getCardSize() {
+  const area = document.getElementById('gameArea');
+  const areaW = area.clientWidth  - 28;
+  const areaH = window.innerHeight - document.querySelector('.game-header').offsetHeight - 28;
+  const gap = 5;
+  const byW = Math.floor((areaW - gap * (COLS - 1)) / COLS);
+  const byH = Math.floor((areaH - gap * (ROWS - 1)) / ROWS);
+  const size = Math.max(40, Math.min(byW, byH, 110));
+  return size;
+}
+
+/* ============================================================
+   BOARD GENERATION
+   ============================================================ */
+function startGame() {
+  showScreen('gameScreen');
+  setTimeout(() => { buildBoard(); }, 50);
+}
+
+function newGame() {
+  clearCanvas();
+  selectedCell = null;
+  buildBoard();
+  showScreen('gameScreen');
+}
+
+function buildBoard() {
+  const totalCells = ROWS * COLS;
+  const totalPairs = totalCells / 2;
+
+  // Build pair list (cyclic if needed)
+  let pairList = [];
+  for (let i = 0; i < totalPairs; i++) {
+    pairList.push(CARDS_DATA[i % CARDS_DATA.length]);
+  }
+
+  // Create flat array with each card duplicated
+  let flat = [];
+  pairList.forEach((card, idx) => {
+    flat.push({ pairId: idx, data: card });
+    flat.push({ pairId: idx, data: card });
+  });
+
+  // Shuffle
+  shuffleArray(flat);
+
+  // Build 2D grid
+  grid = [];
+  for (let r = 0; r < ROWS; r++) {
+    grid[r] = [];
+    for (let c = 0; c < COLS; c++) {
+      const item = flat[r * COLS + c];
+      grid[r][c] = { pairId: item.pairId, data: item.data, row: r, col: c, removed: false };
+    }
+  }
+
+  pairsRemaining = totalPairs;
+  selectedCell = null;
+  document.getElementById('pairsLeft').textContent = pairsRemaining;
+  updateSelectedInfo(null);
+
+  renderBoard();
+}
+
+function renderBoard() {
+  const board = document.getElementById('board');
+  const size = getCardSize();
+  board.style.gridTemplateColumns = `repeat(${COLS}, ${size}px)`;
+  board.style.gridTemplateRows    = `repeat(${ROWS}, ${size}px)`;
+  board.style.gap = '5px';
+  board.innerHTML = '';
+
+  // Resize canvas
+  const gameArea = document.getElementById('gameArea');
+  const canvas = document.getElementById('lineCanvas');
+  canvas.width  = gameArea.scrollWidth;
+  canvas.height = gameArea.scrollHeight;
+  canvas.style.width  = gameArea.scrollWidth  + 'px';
+  canvas.style.height = gameArea.scrollHeight + 'px';
+
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const cell = grid[r][c];
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.dataset.row = r;
+      card.dataset.col = c;
+      card.style.width  = size + 'px';
+      card.style.height = size + 'px';
+      if (cell.removed) card.classList.add('removed');
+
+      // Image or emoji
+      const imgEl = document.createElement('img');
+      imgEl.className = 'card-img';
+      imgEl.alt = cell.data.name;
+      imgEl.src = cell.data.img;
+      imgEl.onerror = function() {
+        this.style.display = 'none';
+        const em = document.createElement('div');
+        em.className = 'card-emoji';
+        em.textContent = cell.data.emoji;
+        card.insertBefore(em, card.firstChild);
+      };
+
+      const label = document.createElement('div');
+      label.className = 'card-label';
+      label.textContent = cell.data.name;
+      // Scale label font with card size
+      label.style.fontSize = Math.max(8, size * 0.13) + 'px';
+
+      card.appendChild(imgEl);
+      card.appendChild(label);
+      card.addEventListener('click', () => onCardClick(r, c));
+
+      cell.cardEl = card;
+      board.appendChild(card);
+    }
+  }
+}
+
+/* ============================================================
+   CARD CLICK & GAME LOGIC
+   ============================================================ */
+function onCardClick(r, c) {
+  if (isAnimating) return;
+  const cell = grid[r][c];
+  if (cell.removed) return;
+
+  if (!selectedCell) {
+    // Select first card
+    selectedCell = cell;
+    cell.cardEl.classList.add('selected');
+    updateSelectedInfo(cell);
+    return;
+  }
+
+  if (selectedCell === cell) {
+    // Deselect
+    cell.cardEl.classList.remove('selected');
+    selectedCell = null;
+    updateSelectedInfo(null);
+    return;
+  }
+
+  // Try to match
+  const first = selectedCell;
+  const second = cell;
+
+  // Deselect first
+  first.cardEl.classList.remove('selected');
+  selectedCell = null;
+  updateSelectedInfo(null);
+
+  if (first.pairId !== second.pairId) {
+    showToast("❌ Mos emas! Qaytadan urinib ko'ring.");
+    // Flash both briefly
+    first.cardEl.style.borderColor = '#ff4444';
+    second.cardEl.style.borderColor = '#ff4444';
+    setTimeout(() => {
+      first.cardEl.style.borderColor = '';
+      second.cardEl.style.borderColor = '';
+    }, 600);
+    return;
+  }
+
+  // Same pair – find path
+  const path = findPath(first.row, first.col, second.row, second.col);
+  if (!path) {
+    showToast("🚫 Yo'l yo'q! Boshqa juft tanlang yoki aralashtiring.");
+    first.cardEl.style.borderColor = '#ff8800';
+    second.cardEl.style.borderColor = '#ff8800';
+    setTimeout(() => {
+      first.cardEl.style.borderColor = '';
+      second.cardEl.style.borderColor = '';
+    }, 600);
+    return;
+  }
+
+  // Valid match!
+  isAnimating = true;
+  first.cardEl.classList.add('selected');
+  second.cardEl.classList.add('selected');
+
+  drawPath(path, first, second, () => {
+    // Remove cards
+    first.removed  = true;
+    second.removed = true;
+    first.cardEl.classList.remove('selected');
+    second.cardEl.classList.remove('selected');
+    first.cardEl.classList.add('matched-flash');
+    second.cardEl.classList.add('matched-flash');
+    setTimeout(() => {
+      first.cardEl.classList.add('removed');
+      second.cardEl.classList.add('removed');
+      clearCanvas();
+      pairsRemaining--;
+      document.getElementById('pairsLeft').textContent = pairsRemaining;
+      isAnimating = false;
+      if (pairsRemaining === 0) {
+        setTimeout(showWin, 300);
+      }
+    }, 600);
+  });
+}
+
+function updateSelectedInfo(cell) {
+  const el = document.getElementById('selectedInfo');
+  if (cell) {
+    el.innerHTML = `Tanlangan: <span>${cell.data.name}</span>`;
+  } else {
+    el.textContent = 'Tanlanmagan';
+  }
+}
+
+/* ============================================================
+   PATH FINDING  (0, 1, or 2 corners, through empty cells/border)
+   ============================================================ */
+// The board is padded conceptually: cells outside [-1..-1] to [ROWS..COLS] are always empty.
+// We use BFS with state (row, col, direction, corners_used).
+
+function isFree(r, c, r1, c1, r2, c2) {
+  // Outside board = always free
+  if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return true;
+  // The two endpoint cells are free to pass through (they're the ones being matched)
+  if ((r === r1 && c === c1) || (r === r2 && c === c2)) return true;
+  return grid[r][c].removed;
+}
+
+function findPath(r1, c1, r2, c2) {
+  // BFS: state = {r, c, dir, corners}
+  // dir: null(start), 0=up,1=right,2=down,3=left
+  // corners: 0,1,2
+  const DR = [-1, 0, 1, 0];
+  const DC = [ 0, 1, 0,-1];
+
+  const startState = { r: r1, c: c1, dir: null, corners: 0, path: [{r: r1, c: c1}] };
+  const queue = [startState];
+  // visited: key = r,c,dir,corners
+  const visited = new Set();
+  visited.add(`${r1},${c1},null,0`);
+
+  while (queue.length > 0) {
+    const cur = queue.shift();
+    const { r, c, dir, corners, path } = cur;
+
+    // Try all 4 directions
+    for (let d = 0; d < 4; d++) {
+      let newCorners = corners;
+      if (dir !== null && d !== dir) {
+        newCorners = corners + 1;
+        if (newCorners > 2) continue;
+      }
+
+      // Walk as far as possible in direction d
+      let nr = r + DR[d];
+      let nc = c + DC[d];
+
+      while (true) {
+        // Slightly outside boundaries we still allow (the border ring)
+        if (nr < -1 || nr > ROWS || nc < -1 || nc > COLS) break;
+
+        // Check if this intermediate step is free (or is endpoint)
+        const isEndpoint = (nr === r2 && nc === c2);
+
+        if (!isEndpoint) {
+          if (!isFree(nr, nc, r1, c1, r2, c2)) break;
+        }
+
+        const key = `${nr},${nc},${d},${newCorners}`;
+        if (!visited.has(key)) {
+          visited.add(key);
+          const newPath = [...path, {r: nr, c: nc}];
+
+          if (isEndpoint) {
+            return newPath; // Found!
+          }
+          queue.push({ r: nr, c: nc, dir: d, corners: newCorners, path: newPath });
+        }
+
+        nr += DR[d];
+        nc += DC[d];
+      }
+    }
+  }
+  return null;
+}
+
+/* ============================================================
+   DRAWING THE PATH
+   ============================================================ */
+function getCellCenter(r, c) {
+  // Get pixel center of a card in gameArea coordinates
+  const board = document.getElementById('board');
+  const area  = document.getElementById('gameArea');
+  const boardRect = board.getBoundingClientRect();
+  const areaRect  = area.getBoundingClientRect();
+  const size = getCardSize();
+  const gap  = 5;
+  const x = boardRect.left - areaRect.left + area.scrollLeft + c * (size + gap) + size / 2;
+  const y = boardRect.top  - areaRect.top  + area.scrollTop  + r * (size + gap) + size / 2;
+  return { x, y };
+}
+
+function drawPath(path, cellA, cellB, onDone) {
+  // Reduce path to corners only + endpoints
+  const pts = pathToPoints(path);
+  const canvas = document.getElementById('lineCanvas');
+  const ctx = canvas.getContext('2d');
+
+  const COLORS = ['#00d4aa','#f5c842','#ff6b9d','#9b59b6','#3498db'];
+  const color = COLORS[Math.floor(Math.random() * COLORS.length)];
+
+  // Animate drawing
+  let progress = 0;
+  const STEPS = 30;
+
+  function frame() {
+    clearCanvas();
+    progress++;
+    const t = progress / STEPS;
+
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth   = 4;
+    ctx.lineCap     = 'round';
+    ctx.lineJoin    = 'round';
+    ctx.shadowColor = color;
+    ctx.shadowBlur  = 8;
+
+    // Draw partial path
+    const totalLen = totalPathLength(pts);
+    const drawLen  = totalLen * Math.min(t, 1);
+
+    let remaining = drawLen;
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) {
+      const dx = pts[i].x - pts[i-1].x;
+      const dy = pts[i].y - pts[i-1].y;
+      const segLen = Math.sqrt(dx*dx + dy*dy);
+      if (remaining <= 0) break;
+      if (segLen <= remaining) {
+        ctx.lineTo(pts[i].x, pts[i].y);
+        remaining -= segLen;
+      } else {
+        const ratio = remaining / segLen;
+        ctx.lineTo(pts[i-1].x + dx*ratio, pts[i-1].y + dy*ratio);
+        remaining = 0;
+        break;
+      }
+    }
+    ctx.stroke();
+
+    // Arrowhead at end when complete
+    if (progress >= STEPS) {
+      drawArrow(ctx, pts[pts.length-2], pts[pts.length-1], color);
+      ctx.restore();
+      setTimeout(onDone, 400);
+    } else {
+      ctx.restore();
+      requestAnimationFrame(frame);
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+function pathToPoints(path) {
+  // Convert grid path to pixel points, simplifying collinear segments
+  if (!path || path.length === 0) return [];
+  const pts = path.map(p => getCellCenter(p.r, p.c));
+  // Remove collinear points
+  const simplified = [pts[0]];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const prev = simplified[simplified.length - 1];
+    const curr = pts[i];
+    const next = pts[i + 1];
+    // If not collinear, add
+    const cross = (curr.x - prev.x) * (next.y - prev.y) - (curr.y - prev.y) * (next.x - prev.x);
+    if (Math.abs(cross) > 1) simplified.push(curr);
+  }
+  simplified.push(pts[pts.length - 1]);
+  return simplified;
+}
+
+function totalPathLength(pts) {
+  let len = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const dx = pts[i].x - pts[i-1].x;
+    const dy = pts[i].y - pts[i-1].y;
+    len += Math.sqrt(dx*dx + dy*dy);
+  }
+  return len;
+}
+
+function drawArrow(ctx, from, to, color) {
+  const headLen = 16;
+  const angle   = Math.atan2(to.y - from.y, to.x - from.x);
+  ctx.fillStyle  = color;
+  ctx.shadowColor = color;
+  ctx.shadowBlur  = 10;
+  ctx.beginPath();
+  ctx.moveTo(to.x, to.y);
+  ctx.lineTo(to.x - headLen * Math.cos(angle - Math.PI/7), to.y - headLen * Math.sin(angle - Math.PI/7));
+  ctx.lineTo(to.x - headLen * Math.cos(angle + Math.PI/7), to.y - headLen * Math.sin(angle + Math.PI/7));
+  ctx.closePath();
+  ctx.fill();
+}
+
+function clearCanvas() {
+  const canvas = document.getElementById('lineCanvas');
+  const ctx    = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+/* ============================================================
+   SHUFFLE
+   ============================================================ */
+function shuffleBoard() {
+  if (isAnimating) return;
+  clearCanvas();
+  selectedCell = null;
+  updateSelectedInfo(null);
+
+  // Collect non-removed positions and non-removed cells
+  const positions = [];
+  const cells     = [];
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      if (!grid[r][c].removed) {
+        positions.push({ r, c });
+        cells.push(grid[r][c]);
+      }
+    }
+  }
+  shuffleArray(cells);
+
+  positions.forEach((pos, i) => {
+    const cell = cells[i];
+    cell.row = pos.r;
+    cell.col = pos.c;
+    grid[pos.r][pos.c] = cell;
+  });
+
+  // Re-render (just update card positions by re-building DOM)
+  renderBoard();
+}
+
+/* ============================================================
+   WIN SCREEN
+   ============================================================ */
+function showWin() {
+  showScreen('winScreen');
+  spawnConfetti();
+}
+
+function spawnConfetti() {
+  const colors = ['#f5c842','#00d4aa','#ff6b9d','#9b59b6','#3498db','#e74c3c','#2ecc71'];
+  for (let i = 0; i < 120; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti-piece';
+    c.style.cssText = `
+      left:${Math.random()*100}vw;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      width:${Math.random()*10+6}px;
+      height:${Math.random()*12+6}px;
+      --dur:${(Math.random()*2+1.5).toFixed(1)}s;
+      --del:${(Math.random()*1.5).toFixed(1)}s;
+      border-radius:${Math.random()>0.5?'50%':'3px'};
+    `;
+    document.body.appendChild(c);
+    c.addEventListener('animationend', () => c.remove());
+  }
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+/* ============================================================
+   UTILITY
+   ============================================================ */
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+/* ============================================================
+   RESIZE HANDLER
+   ============================================================ */
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    const gs = document.getElementById('gameScreen');
+    if (gs.classList.contains('active')) {
+      clearCanvas();
+      renderBoard();
+    }
+  }, 200);
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
+initWelcome();
+</script>
+</body>
+</html>
